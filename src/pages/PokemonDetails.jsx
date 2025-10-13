@@ -61,6 +61,7 @@ export default function PokemonDetails() {
   const [moveSearch, setMoveSearch] = useState("");
   const [selectedMove, setSelectedMove] = useState(null);
   const [moveModalOpen, setMoveModalOpen] = useState(false);
+  const [moveTypes, setMoveTypes] = useState({});
 
   useEffect(() => {
     const fetchPokemon = async () => {
@@ -133,6 +134,18 @@ export default function PokemonDetails() {
     } catch (err) {
       setSelectedMove(null);
       setMoveModalOpen(false);
+    }
+  };
+
+  const getMoveType = async (moveName, moveUrl) => {
+    if (moveTypes[moveName]) return moveTypes[moveName];
+    try {
+      const res = await fetch(moveUrl);
+      const data = await res.json();
+      setMoveTypes(prev => ({ ...prev, [moveName]: data.type.name }));
+      return data.type.name;
+    } catch {
+      return null;
     }
   };
 
@@ -447,31 +460,44 @@ export default function PokemonDetails() {
           transition={{ duration: 0.5, delay: 1.0 }}
         >
           <div className="flex justify-between items-center w-full mb-2">
-            <h2 className="text-lg font-semibold text-green-800">Moves</h2>
-            <input
-              type="text"
-              placeholder="Search move..."
-              value={moveSearch}
-              onChange={e => setMoveSearch(e.target.value)}
-              className="rounded-full px-4 py-1 bg-white/80 text-green-800 text-sm shadow focus:outline-none focus:ring-2 focus:ring-green-400 transition-all duration-200 placeholder-green-400 border border-green-200"
-              style={{ minWidth: 120 }}
-            />
+            <h2 className="text-lg font-semibold mb-2 text-indigo-800">Moves</h2>
+              <input
+                type="text"
+                placeholder="Search move..."
+                value={moveSearch}
+                onChange={e => setMoveSearch(e.target.value)}
+                className="rounded-full px-4 py-1 bg-white/80 text-indigo-800 border border-indigo-800"
+                style={{
+                  minWidth: 120,
+                }}
+              />
           </div>
           <div
             className="flex flex-wrap justify-center gap-2 max-h-48 overflow-y-auto"
             style={{ scrollbarWidth: "thin" }}
           >
             {filteredMoves.length > 0 ? (
-              filteredMoves.map((move) => (
-                <motion.span
-                  key={move.move.name}
-                  className="bg-green-100 text-green-800 rounded-full px-3 py-1 text-xs capitalize font-semibold shadow cursor-pointer"
-                  whileHover={{ scale: 1.1 }}
-                  onClick={() => fetchMoveDetails(move.move.name)}
-                >
-                  {move.move.name}
-                </motion.span>
-              ))
+              filteredMoves.map((move) => {
+                const moveType = moveTypes[move.move.name];
+                if (!moveType) getMoveType(move.move.name, move.move.url);
+                const chipColor = typeColors[moveType] || "#6366f1";
+                return (
+                  <motion.span
+                    key={move.move.name}
+                    className="rounded-full px-3 py-1 text-xs capitalize font-semibold shadow cursor-pointer"
+                    style={{
+                      backgroundColor: chipColor,
+                      color: "#fff",
+                      border: "2px solid #fff",
+                      textShadow: "0 1px 4px #0002",
+                    }}
+                    whileHover={{ scale: 1.1 }}
+                    onClick={() => fetchMoveDetails(move.move.name)}
+                  >
+                    {move.move.name}
+                  </motion.span>
+                );
+              })
             ) : (
               <span className="text-gray-400 italic">No moves found.</span>
             )}
