@@ -59,6 +59,8 @@ export default function PokemonDetails() {
   const [species, setSpecies] = useState(null);
   const [evolutions, setEvolutions] = useState([]);
   const [moveSearch, setMoveSearch] = useState("");
+  const [selectedMove, setSelectedMove] = useState(null);
+  const [moveModalOpen, setMoveModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchPokemon = async () => {
@@ -121,6 +123,18 @@ export default function PokemonDetails() {
     };
     fetchPokemon();
   }, [name]);
+
+  const fetchMoveDetails = async (moveName) => {
+    try {
+      const res = await fetch(`https://pokeapi.co/api/v2/move/${moveName}`);
+      const data = await res.json();
+      setSelectedMove(data);
+      setMoveModalOpen(true);
+    } catch (err) {
+      setSelectedMove(null);
+      setMoveModalOpen(false);
+    }
+  };
 
   if (!pokemon || !species) {
     return (
@@ -451,8 +465,9 @@ export default function PokemonDetails() {
               filteredMoves.map((move) => (
                 <motion.span
                   key={move.move.name}
-                  className="bg-green-100 text-green-800 rounded-full px-3 py-1 text-xs capitalize font-semibold shadow"
+                  className="bg-green-100 text-green-800 rounded-full px-3 py-1 text-xs capitalize font-semibold shadow cursor-pointer"
                   whileHover={{ scale: 1.1 }}
+                  onClick={() => fetchMoveDetails(move.move.name)}
                 >
                   {move.move.name}
                 </motion.span>
@@ -517,6 +532,90 @@ export default function PokemonDetails() {
           </div>
         </BentoCard>
       </div>
+
+      {moveModalOpen && selectedMove && (
+        <motion.div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          <motion.div
+            className="bg-white rounded-2xl shadow-2xl p-8 max-w-lg w-full relative text-gray-900 border-t-8"
+            style={{
+              borderTopColor: typeColors[selectedMove.type.name] || "#6366f1",
+              borderTopStyle: "solid",
+              borderTopWidth: "8px",
+              boxShadow: "0 8px 32px #6366f133",
+            }}
+            initial={{ scale: 0.85, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.85, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+          >
+            <button
+              className="absolute top-2 right-2 text-gray-500 hover:text-red-500 text-xl font-bold"
+              onClick={() => setMoveModalOpen(false)}
+              aria-label="Close"
+            >
+              ×
+            </button>
+            <div className="flex items-center gap-2 mb-4">
+              <span
+                className="inline-block rounded-full px-2 py-1 font-bold text-xs shadow"
+                style={{
+                  backgroundColor: typeColors[selectedMove.type.name] || "#6366f1",
+                  color: "#fff",
+                  border: "2px solid #fff",
+                  textShadow: "0 1px 4px #0002",
+                }}
+              >
+                {selectedMove.type.name}
+              </span>
+              <h3 className="text-2xl font-extrabold capitalize text-gray-900 tracking-wide">
+                {selectedMove.name.replace(/-/g, " ")}
+              </h3>
+            </div>
+            <div className="mb-4 flex flex-wrap gap-3">
+              <span className="bg-blue-50 rounded px-3 py-1 text-sm font-semibold text-blue-700">
+                {selectedMove.damage_class.name}
+              </span>
+              <span className="bg-green-50 rounded px-3 py-1 text-sm font-semibold text-green-700">
+                Power: {selectedMove.power ?? "—"}
+              </span>
+              <span className="bg-yellow-50 rounded px-3 py-1 text-sm font-semibold text-yellow-700">
+                Accuracy: {selectedMove.accuracy ?? "—"}
+              </span>
+              <span className="bg-indigo-50 rounded px-3 py-1 text-sm font-semibold text-indigo-700">
+                PP: {selectedMove.pp ?? "—"}
+              </span>
+              <span className="bg-pink-50 rounded px-3 py-1 text-sm font-semibold text-pink-700">
+                Priority: {selectedMove.priority ?? "—"}
+              </span>
+            </div>
+            <div className="mb-3">
+              <span className="font-semibold text-gray-700">Target:</span>{" "}
+              <span className="capitalize">{selectedMove.target.name.replace(/-/g, " ")}</span>
+            </div>
+            <div className="mb-3">
+              <span className="font-semibold text-gray-700">Effect Chance:</span>{" "}
+              {selectedMove.effect_chance ?? "—"}
+            </div>
+            <div className="mb-3">
+              <span className="font-semibold text-gray-700">Effect:</span>{" "}
+              {selectedMove.effect_entries.find(e => e.language.name === "en")?.short_effect ?? "—"}
+            </div>
+            <div className="mb-3">
+              <span className="font-semibold text-gray-700">Description:</span>{" "}
+              {selectedMove.flavor_text_entries?.find(e => e.language.name === "en")?.flavor_text ?? "—"}
+            </div>
+            <div className="mb-3">
+              <span className="font-semibold text-gray-700">Introduced in:</span>{" "}
+              {selectedMove.generation?.name ? selectedMove.generation.name.replace(/-/g, " ").toUpperCase() : "—"}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
     </motion.div>
   );
 }
