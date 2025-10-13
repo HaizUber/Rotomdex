@@ -174,13 +174,7 @@ export default function PokemonList() {
       <div className="flex w-full max-w-7xl gap-8">
         {/* Sidebar Filters */}
         <aside className="bg-white/30 backdrop-blur-md border border-white/30 rounded-2xl shadow-md p-6 w-full max-w-xs flex flex-col gap-6 h-fit">
-          <h1
-            className="pt-10 text-5xl font-bold mb-6 text-white text-center"
-            style={{
-              textShadow: "0px 4px 12px rgba(0,0,0,0.10)",
-              letterSpacing: "1px",
-            }}
-          >
+          <h1 className="pt-10 text-5xl font-bold mb-6 text-white text-center" style={{ textShadow: "0px 4px 12px rgba(0,0,0,0.10)", letterSpacing: "1px" }}>
             Pokémon Explorer
           </h1>
           <input
@@ -194,31 +188,59 @@ export default function PokemonList() {
             }}
           />
 
-          <select
-            className="p-3 border-2 border-white-400 rounded-xl bg-white/10 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-blue-400 text-lg shadow-md text-black placeholder-gray-300"
-            value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
-          >
-            <option value="">Filter by Type</option>
-            {Object.keys(typeColors).map((type) => (
-              <option key={type} value={type}>
-                {type.charAt(0).toUpperCase() + type.slice(1)}
-              </option>
-            ))}
-          </select>
+          {/* Type Chips */}
+          <div>
+            <div className="font-semibold mb-1 text-blue-700">Filter by Type:</div>
+            <div className="flex flex-wrap gap-2">
+              {Object.keys(typeColors).map((type) => (
+                <button
+                  key={type}
+                  className={`px-1.5 py-0.5 rounded-full font-semibold shadow text-[0.65rem] transition-all duration-150 ${
+                    selectedType === type
+                      ? "bg-blue-500 text-white border-2 border-blue-700"
+                      : "bg-white/20 text-black border border-white/40"
+                  }`}
+                  style={{
+                    borderRadius: "999px",
+                    minWidth: "36px",
+                    paddingLeft: "0.5rem",
+                    paddingRight: "0.5rem",
+                  }}
+                  onClick={() => setSelectedType(selectedType === type ? "" : type)}
+                  type="button"
+                >
+                  {type.charAt(0).toUpperCase() + type.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
 
-          <select
-            className="p-3 border-2 border-white-400 rounded-xl bg-white/10 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-blue-400 text-lg shadow-md text-black placeholder-gray-300"
-            value={selectedGeneration}
-            onChange={(e) => setSelectedGeneration(e.target.value)}
-          >
-            <option value="">Filter by Generation</option>
-            {Object.keys(generations).map((gen) => (
-              <option key={gen} value={gen}>
-                {gen}
-              </option>
-            ))}
-          </select>
+          {/* Generation Chips */}
+          <div>
+            <div className="font-semibold mb-1 text-indigo-700">Filter by Generation:</div>
+            <div className="flex flex-wrap gap-2">
+              {Object.keys(generations).map((gen) => (
+                <button
+                  key={gen}
+                  className={`px-1.5 py-0.5 rounded-full font-semibold shadow text-[0.65rem] transition-all duration-150 ${
+                    selectedGeneration === gen
+                      ? "bg-indigo-500 text-white border-2 border-indigo-700"
+                      : "bg-white/20 text-black border border-white/40"
+                  }`}
+                  style={{
+                    borderRadius: "999px",
+                    minWidth: "36px",
+                    paddingLeft: "0.5rem",
+                    paddingRight: "0.5rem",
+                  }}
+                  onClick={() => setSelectedGeneration(selectedGeneration === gen ? "" : gen)}
+                  type="button"
+                >
+                  {gen}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <button
             className="p-3 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold shadow-md transition-all duration-200"
@@ -348,6 +370,28 @@ export default function PokemonList() {
             <p className="mt-6 text-gray-600 font-medium">Loading more Pokémon...</p>
           )}
         </div>
+      </div>
+      <div className="flex flex-wrap gap-2 mt-2">
+        {Object.keys(generations).map((gen) => (
+          <button
+            key={gen}
+            className={`px-1.5 py-0.5 rounded-full font-semibold shadow text-[0.65rem] transition-all duration-150 ${
+              selectedGeneration === gen
+                ? "bg-indigo-500 text-white border-2 border-indigo-700"
+                : "bg-white/20 text-black border border-white/40"
+            }`}
+            style={{
+              borderRadius: "999px",
+              minWidth: "36px",
+              paddingLeft: "0.5rem",
+              paddingRight: "0.5rem",
+            }}
+            onClick={() => setSelectedGeneration(selectedGeneration === gen ? "" : gen)}
+            type="button"
+          >
+            {gen}
+          </button>
+        ))}
       </div>
     </div>
   );
